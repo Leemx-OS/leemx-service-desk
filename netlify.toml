@@ -1,6 +1,6 @@
 [build]
   publish = "showcase"
-  command = "npm test && node --check showcase/app.js"
+  command = "npm test && node --check showcase/app.js && node --check showcase/workspace.mjs"
   [build.environment]
     NODE_VERSION = "22"
 
@@ -11,4 +11,4 @@
     X-Frame-Options = "DENY"
     Referrer-Policy = "no-referrer"
     X-Robots-Tag = "noindex, nofollow"
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ardqptusheriswgmbrma.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ardqptusheriswgmbrma.supabase.co; img-src 'self' data: https://images.unsplash.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"

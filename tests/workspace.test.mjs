@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseQuote,quoteTotals,summarize,filterRows,csvCell,exportRows,pence} from '../showcase/workspace.mjs';
+const quote={items:[{description:'Labour',qty:2,unit:5000}],net:10000,tax:2000,total:12000};
+test('quote parses object and serialized cloud result',()=>{assert.deepEqual(parseQuote(quote),quote);assert.deepEqual(parseQuote(JSON.stringify(quote)),quote);assert.equal(parseQuote('not json'),null);});
+test('multi-item quote totals and VAT',()=>assert.deepEqual(quoteTotals([{description:'Labour',qty:2,unit:5000},{description:'Materials',qty:1,unit:2500}]),{items:[{description:'Labour',qty:2,unit:5000},{description:'Materials',qty:1,unit:2500}],net:12500,tax:2500,total:15000}));
+test('reject invalid quote quantity or unit',()=>{for(const qty of [0,100,1.5])assert.throws(()=>quoteTotals([{description:'A',qty,unit:100}]));assert.throws(()=>quoteTotals([{description:'A',qty:1,unit:-1}]));});
+test('pounds convert exactly to pence',()=>{assert.equal(pence('89.99'),8999);assert.throws(()=>pence('1.234'));});
+test('dashboard totals exclude lost and cancelled deals',()=>assert.deepEqual(summarize([{status:'quoted',quote},{status:'won',quote:JSON.stringify(quote),date:'2026-12-10'},{status:'cancelled',quote}]),{total:3,open:2,quoted:12000,won:12000,booked:1}));
+test('filter by reference and stage',()=>assert.equal(filterRows([{id:'abc',status:'new'},{id:'def',status:'won'}],'ABC','new').length,1));
+test('CSV safe formula and quote escaping',()=>{assert.equal(csvCell('=1+1'),'"\'=1+1"');assert.equal(csvCell('a,"b"'),'"a,""b"""');assert.match(exportRows([{id:'abc',service:'repair',status:'quoted',estimate:8500,quote}]),/12000/);});
